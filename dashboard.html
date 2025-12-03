@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - Community Project System</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="navbar-brand">🎓 Community Project System</div>
+    <div class="navbar-user">
+      <span class="user-badge" id="userRole"></span>
+      <span id="userName"></span>
+      <a href="#" onclick="logout()">Logout</a>
+    </div>
+  </nav>
+
+  <!-- Main Container -->
+  <div class="container">
+    <div id="alert-container"></div>
+
+    <!-- Coordinator Dashboard -->
+    <div id="coordinatorDashboard" class="hidden">
+      <div class="stats-grid" id="statsGrid"></div>
+      
+      <div class="card">
+        <div class="card-header">
+          <h3>📅 Events</h3>
+          <button class="btn btn-primary" onclick="openEventModal()">+ Create Event</button>
+        </div>
+        <div id="eventsTable"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>👥 Teams</h3>
+          <button class="btn btn-primary" onclick="openTeamModal()">+ Create Team</button>
+        </div>
+        <div id="teamsTable"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>👨‍💼 User Management</h3>
+          <button class="btn btn-primary" onclick="scrollToUsersTable()">Manage Users</button>
+        </div>
+        <div id="usersTable"></div>
+      </div>
+
+      <div class="card">
+  <h3>📊 Team Performance</h3>
+  <canvas id="performanceChart" height="80"></canvas>
+</div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>🏆 Certificates Issued</h3>
+        </div>
+        <div id="certificatesTable"></div>
+      </div>
+    </div>
+
+    <!-- Student Dashboard -->
+    <div id="studentDashboard" class="hidden">
+      <div class="card">
+        <h3>👥 My Team</h3>
+        <div id="studentTeam"></div>
+      </div>
+
+      <div class="card">
+        <h3>🏆 My Certificates</h3>
+        <div id="studentCertificates"></div>
+      </div>
+
+      <div class="card">
+        <h3>💬 Submit Feedback</h3>
+        <form id="studentFeedbackForm">
+          <textarea id="studentFeedbackMsg" rows="2" placeholder="Your feedback or question..." required></textarea><br>
+          <button type="submit" class="btn btn-primary">Send</button>
+        </form>
+        <div id="studentFeedbackHistory"></div>
+      </div>
+    </div>
+
+    <!-- Mentor Dashboard -->
+    <div id="mentorDashboard" class="hidden">
+      <div class="card">
+        <h3>👥 All Teams</h3>
+        <div id="mentorTeams"></div>
+      </div>
+    </div>
+
+    <!-- Judge Dashboard -->
+    <div id="judgeDashboard" class="hidden">
+      <div class="card">
+        <h3>⚖️ Teams to Grade</h3>
+        <div id="judgeTeams"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Event Modal -->
+  <div id="eventModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="eventModalTitle">Create New Event</h3>
+        <button class="close" onclick="closeEventModal()">&times;</button>
+      </div>
+      <form id="eventForm">
+        <div class="form-group">
+          <label>Event Name</label>
+          <input type="text" id="eventName" required>
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <textarea id="eventDescription" rows="3" required></textarea>
+        </div>
+        <div class="form-group">
+          <label>Start Date</label>
+          <input type="date" id="eventStartDate" required>
+        </div>
+        <div class="form-group">
+          <label>End Date</label>
+          <input type="date" id="eventEndDate" required>
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select id="eventStatus">
+            <option value="upcoming">Upcoming</option>
+            <option value="ongoing">Ongoing</option>
+            <option value="completed">Completed</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary" id="eventSubmitBtn">Create Event</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Team Modal -->
+  <div id="teamModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="teamModalTitle">Create New Team</h3>
+        <button class="close" onclick="closeTeamModal()">&times;</button>
+      </div>
+      <form id="teamForm">
+        <input type="hidden" id="editingTeamId">
+        <div class="form-group">
+          <label>Team Name</label>
+          <input type="text" id="teamName" required>
+        </div>
+        <div class="form-group">
+          <label>Project Name</label>
+          <input type="text" id="projectName" required>
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <textarea id="teamDescription" rows="3" required></textarea>
+        </div>
+        <div class="form-group">
+          <label>Select Event</label>
+          <select id="teamEvent" required></select>
+        </div>
+        <div class="form-group">
+          <label>Select Students (Hold Ctrl to select multiple)</label>
+          <select id="teamStudents" multiple size="5"></select>
+          <small style="color: #6b7280;">Hold Ctrl/Cmd and click to select multiple students</small>
+        </div>
+        <div class="form-group">
+          <label>Select Mentor (Optional)</label>
+          <select id="teamMentor">
+            <option value="">No Mentor</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary" id="teamSubmitBtn">Create Team</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Grade Team Modal -->
+  <div id="gradeModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Grade Team: <span id="gradingTeamName"></span></h3>
+        <button class="close" onclick="closeGradeModal()">&times;</button>
+      </div>
+      <form id="gradeForm">
+        <input type="hidden" id="gradingTeamId">
+        
+        <div class="grading-form">
+          <div class="grading-item">
+            <label>Functionality & Features:</label>
+            <input type="range" min="0" max="10" value="0" id="functionality">
+            <span class="grading-value" id="functionalityValue">0</span>
+          </div>
+          <div class="grading-item">
+            <label>Performance:</label>
+            <input type="range" min="0" max="10" value="0" id="performance">
+            <span class="grading-value" id="performanceValue">0</span>
+          </div>
+          <div class="grading-item">
+            <label>Backend Development:</label>
+            <input type="range" min="0" max="10" value="0" id="backend">
+            <span class="grading-value" id="backendValue">0</span>
+          </div>
+          <div class="grading-item">
+            <label>Security & Bug Fixes:</label>
+            <input type="range" min="0" max="10" value="0" id="security">
+            <span class="grading-value" id="securityValue">0</span>
+          </div>
+          <div class="grading-item">
+            <label>Documentation:</label>
+            <input type="range" min="0" max="10" value="0" id="documentation">
+            <span class="grading-value" id="documentationValue">0</span>
+          </div>
+          <div class="grading-item">
+            <label>Deployment:</label>
+            <input type="range" min="0" max="10" value="0" id="deployment">
+            <span class="grading-value" id="deploymentValue">0</span>
+          </div>
+          <div class="grading-item">
+            <label>Feedback Integration:</label>
+            <input type="range" min="0" max="10" value="0" id="feedback">
+            <span class="grading-value" id="feedbackValue">0</span>
+          </div>
+          <div class="grading-item">
+            <label>Presentation:</label>
+            <input type="range" min="0" max="10" value="0" id="presentation">
+            <span class="grading-value" id="presentationValue">0</span>
+          </div>
+          <div class="grading-item">
+            <label>Demo Effectiveness:</label>
+            <input type="range" min="0" max="10" value="0" id="demo">
+            <span class="grading-value" id="demoValue">0</span>
+          </div>
+          <div class="grading-item">
+            <label>AI Use & Citations:</label>
+            <input type="range" min="0" max="10" value="0" id="citations">
+            <span class="grading-value" id="citationsValue">0</span>
+          </div>
+        </div>
+        <div class="total-score">
+          Total Score: <span id="totalScore">0</span>/100
+        </div>
+        <div class="form-group">
+          <label>Comments</label>
+          <textarea id="gradeComments" rows="4" placeholder="Provide feedback..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-success">Submit Grade</button>
+      </form>
+    </div>
+  </div>
+  <script src="/js/dashboard.js"></script>
+</body>
+</html>
